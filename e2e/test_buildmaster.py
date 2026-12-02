@@ -109,3 +109,39 @@ def test_corrupt_progress_is_preserved_before_retry_and_reset_and_can_be_downloa
         copies = json.loads(download_path.read_text())['copies']
         assert sorted(item['raw'] for item in copies) == sorted([original, second])
         assert len({item['key'] for item in copies}) == 2
+
+
+def test_keyboard_reaches_guide_through_mobile_menu():
+    # Phone width, keyboard only: the menu button must report its state
+    # (disclosure pattern), Escape must close the menu and return focus to the
+    # button, and Tab + Enter from the open menu must land on /guide.
+    with application('buildmaster', ['node','node_modules/next/dist/bin/next','start','--hostname','127.0.0.1','--port','18309'], str(REPO), 'http://127.0.0.1:18309') as url, browser() as b:
+        page = b.new_page(viewport={'width':390,'height':844})
+        page.goto(url + '/quiz')
+        focused = lambda: page.evaluate("""() => { const e = document.activeElement;
+            return { tag: e.tagName, name: (e.getAttribute('aria-label') || e.textContent || '').trim(),
+                     href: e.getAttribute('href'), expanded: e.getAttribute('aria-expanded') }; }""")
+        menu = page.get_by_role('navigation', name='Mobile navigation')
+
+        page.keyboard.press('Tab')
+        page.keyboard.press('Tab')
+        assert focused() == {'tag': 'BUTTON', 'name': 'Open navigation menu', 'href': None, 'expanded': 'false'}
+
+        page.keyboard.press('Enter')
+        expect(menu).to_be_visible()
+        assert focused() == {'tag': 'BUTTON', 'name': 'Close navigation menu', 'href': None, 'expanded': 'true'}
+        assert page.get_by_role('button', name='Close navigation menu').get_attribute('aria-controls') == menu.get_attribute('id')
+
+        page.keyboard.press('Tab')
+        assert focused()['href'] == '/guide'
+        page.keyboard.press('Escape')
+        expect(menu).to_have_count(0)
+        assert focused() == {'tag': 'BUTTON', 'name': 'Open navigation menu', 'href': None, 'expanded': 'false'}
+
+        page.keyboard.press('Enter')
+        page.keyboard.press('Tab')
+        assert focused()['href'] == '/guide'
+        page.keyboard.press('Enter')
+        page.wait_for_url(re.compile(r'/guide$'))
+        expect(page.get_by_role('heading', name='Build the PC in the right order')).to_be_visible()
+        expect(menu).to_have_count(0)

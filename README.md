@@ -43,7 +43,7 @@ npm run security:check
 npm run build
 ```
 
-The 25 Vitest cases cover compatibility rules, catalog consistency and recovery before replacing damaged progress. Three sandboxed Chromium scenarios check checklist persistence, quota recovery, corrupt-data backup and actual file download, compatibility results, the quiz, mobile overflow and independence from Google Fonts. See [recovery evidence](docs/RECOVERY_VALIDATION.md) and the [temporary parser patch review](SECURITY_PATCH.md), due 2026-12-16.
+The 25 Vitest cases cover compatibility rules, catalog consistency and recovery before replacing damaged progress. Four sandboxed Chromium scenarios check checklist persistence, keyboard access to the guide through the mobile menu (state announced, Escape closes), quota recovery, corrupt-data backup and actual file download, compatibility results, the quiz, mobile overflow and independence from Google Fonts. See [recovery evidence](docs/RECOVERY_VALIDATION.md) and the [temporary parser patch review](SECURITY_PATCH.md), due 2026-12-16.
 
 ```bash
 python -m venv .venv-e2e
