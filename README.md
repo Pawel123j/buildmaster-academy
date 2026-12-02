@@ -13,6 +13,21 @@ npm run dev
 
 Open the local address printed by Next.js. The home page is a short introduction; each tool has its own route.
 
+Fastest first evidence from a clean checkout (offline after `npm ci`, about 15 s):
+
+```bash
+npm ci
+npm test
+```
+
+Expected: every Vitest case passes (`Tests  N passed`, no failures) and the command exits 0. Required versions come from `package.json` (`engines`: Node.js `>=24 <25`) and CI (Node.js 24, Python 3.12). The checks below differ in what they need:
+
+| Step | Needs |
+|---|---|
+| `npm ci`, `lint`, `typecheck`, `test`, `build` | Node.js 24 and the npm registry for the first install only |
+| `npm run security:check` | live npm advisory feed; fails closed, so a newly published advisory turns it red without any code change |
+| `python -m pytest -q e2e` | Python 3.12+, a downloaded Chromium, and a non-root user (or unprivileged user namespaces, as CI enables), because the suite keeps Chromium's sandbox on |
+
 | Route | Demo |
 |---|---|
 | `/` | Start page and links to the learning tools |
