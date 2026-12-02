@@ -1,26 +1,26 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { WalletCards } from "lucide-react";
+import { AlertTriangle, WalletCards } from "lucide-react";
 import budgetBuildsData from "@/data/budgetBuilds.json";
 import type { BudgetBuild } from "@/types/buildmaster";
+import { budgetSummary } from "@/lib/budget";
 import { cn, formatPln } from "@/lib/utils";
 import { SectionHeader } from "./SectionHeader";
 
-const builds = budgetBuildsData as BudgetBuild[];
+const defaultBuilds = budgetBuildsData as BudgetBuild[];
 
-export function BudgetBuilder() {
+/**
+ * `builds` defaults to the bundled example dataset; passing a list is only
+ * meant for rendering synthetic examples (for instance in tests).
+ */
+export function BudgetBuilder({ builds = defaultBuilds }: { builds?: BudgetBuild[] }) {
   const [selectedId, setSelectedId] = useState(builds[0]?.id ?? "");
   const selected = builds.find((build) => build.id === selectedId) ?? builds[0];
 
-  const total = useMemo(() => {
-    if (!selected) {
-      return 0;
-    }
-    return selected.parts.reduce((sum, part) => sum + part.price, 0);
-  }, [selected]);
+  const summary = useMemo(() => (selected ? budgetSummary(selected) : null), [selected]);
 
-  if (!selected) {
+  if (!selected || !summary) {
     return null;
   }
 
@@ -60,11 +60,24 @@ export function BudgetBuilder() {
             <div className="flex flex-col gap-4 border-b border-white/10 pb-5 sm:flex-row sm:items-center sm:justify-between">
               <div>
                 <p className="text-sm font-semibold uppercase tracking-[0.18em] text-mint">{selected.label}</p>
-                <h3 className="mt-2 text-3xl font-black text-white">{formatPln(total)}</h3>
+                <h3 className="mt-2 text-3xl font-black text-white">{formatPln(summary.total)}</h3>
               </div>
-              <div className="flex items-center gap-3 rounded-lg border border-white/10 bg-white/6 px-4 py-3">
-                <WalletCards className="size-5 text-plasma" aria-hidden="true" />
-                <span className="text-sm font-semibold text-slate-200">{formatPln(selected.budget - total)} buffer</span>
+              <div
+                className={cn(
+                  "flex items-center gap-3 rounded-lg border px-4 py-3",
+                  summary.overBudget ? "border-warning/40 bg-warning/10" : "border-white/10 bg-white/6"
+                )}
+              >
+                {summary.overBudget ? (
+                  <AlertTriangle className="size-5 text-warning" aria-hidden="true" />
+                ) : (
+                  <WalletCards className="size-5 text-plasma" aria-hidden="true" />
+                )}
+                <span className="text-sm font-semibold text-slate-200">
+                  {summary.overBudget
+                    ? `${formatPln(summary.overBy)} over budget`
+                    : `${formatPln(summary.remaining)} buffer`}
+                </span>
               </div>
             </div>
 
