@@ -1,6 +1,6 @@
 # Demo: trust boundaries and three-minute script
 
-Audit base: `2f1b86d3eae5` (`main`). The script below needs the budget boundary fix (#13) and the Open Graph legibility fix (#21); the audit gate passes only with #18. Rehearsed on a local merge of those three PRs onto `2f1b86d` (Node.js 24.22.3).
+Audit base: `2f1b86d3eae5`. The script uses the budget boundary fix (#13, with the catalog range from #17) and the Open Graph legibility fix (#21), both on `main` together with the audit fix (#18). Rehearsed with Node.js 24.22.3.
 
 ## Trust boundaries
 
@@ -31,7 +31,7 @@ Prepare before the audience arrives: `npm ci && npm run build` (about 30 s).
 |---|---|---|
 | 0:00 | Problem: a beginner compares example PC budgets and must not be told a build fits when it does not. `npm start`, open `/budgets`. | `1950 zł`, `550 zł buffer` |
 | 0:40 | Entry point: `src/components/BudgetBuilder.tsx` calls `budgetSummary()` from `src/lib/budget.ts`. | equal is inside the budget; any excess is reported as such |
-| 1:00 | `npx vitest run tests/budget.test.ts` | `Tests 8 passed`, including the equal and 1 zł over cases (base showed `-1 zł buffer`) |
+| 1:00 | `npx vitest run tests/budget.test.ts` | `Tests 12 passed`, including the equal and 1 zł over cases (base showed `-1 zł buffer`) and the catalog range note |
 | 1:40 | Boundary: the social card. Open `/opengraph-image`, then `npx vitest run tests/opengraphImage.test.ts`. | `Tests 5 passed`: every line is at least 12 px at a 400 px thumbnail |
 | 2:20 | Limitation question for the audience: *"Can this app tell you whether a specific CPU works with a specific board?"* Answer: no. It compares only socket and RAM generation against an 8-board sample; no CPU support list, BIOS, clearance or power check, and prices are estimates. | |
 
