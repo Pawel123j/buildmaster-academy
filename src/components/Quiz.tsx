@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import { BrainCircuit, CheckCircle2, RotateCcw, XCircle } from "lucide-react";
 import quizData from "@/data/quizQuestions.json";
 import type { QuizQuestion } from "@/types/buildmaster";
+import { advanceFrom, quizScore, recordAnswer } from "@/lib/quiz";
 import { cn } from "@/lib/utils";
 import { SectionHeader } from "./SectionHeader";
 
@@ -15,26 +16,22 @@ export function Quiz() {
   const current = questions[currentIndex];
   const isFinished = currentIndex >= questions.length;
 
-  const score = useMemo(
-    () =>
-      questions.reduce((sum, question) => {
-        return answers[question.id] === question.answerIndex ? sum + 1 : sum;
-      }, 0),
-    [answers]
-  );
+  const score = useMemo(() => quizScore(questions, answers), [answers]);
 
   function chooseAnswer(answerIndex: number) {
     if (!current) {
       return;
     }
 
-    setAnswers((existing) => ({
-      ...existing,
-      [current.id]: answerIndex
-    }));
+    // Two activations can land before the re-render disables the buttons
+    // (e.g. two clicks in one task). The first answer wins and the quiz
+    // advances once per question.
+    const questionId = current.id;
+    const answeredIndex = currentIndex;
+    setAnswers((existing) => recordAnswer(existing, questionId, answerIndex));
 
     window.setTimeout(() => {
-      setCurrentIndex((index) => index + 1);
+      setCurrentIndex(advanceFrom(answeredIndex));
     }, 420);
   }
 
