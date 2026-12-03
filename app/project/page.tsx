@@ -21,13 +21,8 @@ const learnings = [
   "Balancing portfolio polish with a clean, maintainable folder structure"
 ];
 
-const readmeSections = [
-  "Project overview and learning goal",
-  "Feature list with interactive modules",
-  "Tech stack and local installation",
-  "Mock data structure",
-  "Future improvements for a full learning platform"
-];
+// Must match the `## ` headings of README.md (checked in tests/projectPage.test.ts).
+const readmeSections = ["Run it locally", "Data limits", "Quality checks", "Stack and scope"];
 
 export default function ProjectPage() {
   return (
@@ -142,6 +137,9 @@ export default function ProjectPage() {
                 </p>
                 <p>
                   The app runs fully locally with JSON mock data, uses no paid APIs, and is structured with reusable React components for portfolio-friendly maintenance.
+                </p>
+                <p>
+                  Data limits: the compatibility checker compares only CPU socket and RAM generation against a small sample motherboard catalog. Budget builds are project-authored estimates, not retail quotes. Nothing is fetched from retailer, manufacturer or compatibility APIs, so confirm exact parts with their manufacturers before buying.
                 </p>
                 <p>
                   Future versions could add search, printable checklists, richer part filtering, accessibility preference controls, and user-created build plans.
