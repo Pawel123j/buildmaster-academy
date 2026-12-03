@@ -12,7 +12,7 @@ import { describe, expect, it } from "vitest";
 
 import { BudgetBuilder } from "@/components/BudgetBuilder";
 import budgetBuildsData from "@/data/budgetBuilds.json";
-import { budgetSummary } from "@/lib/budget";
+import { budgetRange, budgetSummary } from "@/lib/budget";
 import type { BudgetBuild } from "@/types/buildmaster";
 
 const catalog = budgetBuildsData as BudgetBuild[];
@@ -108,5 +108,31 @@ describe("katalog zestawów", () => {
         expect(Number.isInteger(p.price), `${b.id}/${p.name}`).toBe(true);
       }
     }
+  });
+});
+
+describe("budżet poza zakresem katalogu", () => {
+  const at = (id: string, budget: number): BudgetBuild => ({ ...build(0), id, label: `B ${id}`, budget });
+
+  it("zakres katalogu to min i max budżetów; pusty katalog → null", () => {
+    expect(budgetRange(catalog)).toEqual({ min: 2500, max: 7000 });
+    expect(budgetRange([at("a", 4000), at("b", 1000)])).toEqual({ min: 1000, max: 4000 });
+    expect(budgetRange([])).toBeNull();
+  });
+
+  it("widok mówi, jaki zakres pokrywa katalog i że spoza niego nic nie jest modelowane", () => {
+    const text = visibleText(catalog);
+    expect(text).toContain("Examples cover 2500 zł to 7000 zł.");
+    expect(text).toContain("Budgets outside this range are not modelled");
+  });
+
+  it("katalog z jednym budżetem nie udaje zakresu", () => {
+    expect(visibleText([build(0)])).toContain("This dataset only covers a 1000 zł budget.");
+  });
+
+  it("pusty katalog pokazuje nagłówek i komunikat zamiast pustej strony", () => {
+    const text = visibleText([]);
+    expect(text).toContain("Pick a PLN target and compare tradeoffs");
+    expect(text).toContain("No example builds are available in this dataset.");
   });
 });

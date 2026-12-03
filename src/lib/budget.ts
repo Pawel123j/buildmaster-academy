@@ -28,3 +28,16 @@ export function budgetSummary(build: BudgetBuild): BudgetSummary {
     overBudget
   };
 }
+
+/**
+ * Zakres budżetów pokrytych przez katalog przykładów. `null` dla pustego
+ * katalogu — wtedy nie ma czego pokazać i trzeba to powiedzieć wprost,
+ * zamiast chować całą sekcję. Budżety spoza zakresu nie są modelowane.
+ */
+export function budgetRange(builds: BudgetBuild[]): { min: number; max: number } | null {
+  if (builds.length === 0) {
+    return null;
+  }
+  const budgets = builds.map((build) => build.budget);
+  return { min: Math.min(...budgets), max: Math.max(...budgets) };
+}

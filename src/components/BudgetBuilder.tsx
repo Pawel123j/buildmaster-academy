@@ -4,7 +4,7 @@ import { useMemo, useState } from "react";
 import { AlertTriangle, WalletCards } from "lucide-react";
 import budgetBuildsData from "@/data/budgetBuilds.json";
 import type { BudgetBuild } from "@/types/buildmaster";
-import { budgetSummary } from "@/lib/budget";
+import { budgetRange, budgetSummary } from "@/lib/budget";
 import { cn, formatPln } from "@/lib/utils";
 import { SectionHeader } from "./SectionHeader";
 
@@ -19,19 +19,31 @@ export function BudgetBuilder({ builds = defaultBuilds }: { builds?: BudgetBuild
   const selected = builds.find((build) => build.id === selectedId) ?? builds[0];
 
   const summary = useMemo(() => (selected ? budgetSummary(selected) : null), [selected]);
+  const range = useMemo(() => budgetRange(builds), [builds]);
 
-  if (!selected || !summary) {
-    return null;
+  const header = (
+    <SectionHeader
+      eyebrow="Budget PC builder"
+      title="Pick a PLN target and compare tradeoffs"
+      description="Educational example budgets in PLN. These are illustrative allocations, not current retail quotes or a shopping recommendation."
+    />
+  );
+
+  if (!selected || !summary || !range) {
+    return (
+      <section id="budget" className="border-b border-white/10 py-20">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          {header}
+          <p className="mt-10 text-sm leading-6 text-slate-300">No example builds are available in this dataset.</p>
+        </div>
+      </section>
+    );
   }
 
   return (
     <section id="budget" className="border-b border-white/10 py-20">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <SectionHeader
-          eyebrow="Budget PC builder"
-          title="Pick a PLN target and compare tradeoffs"
-          description="Educational example budgets in PLN. These are illustrative allocations, not current retail quotes or a shopping recommendation."
-        />
+        {header}
 
         <div className="mt-10 grid gap-6 lg:grid-cols-[0.8fr_1.2fr]">
           <div className="grid gap-3">
@@ -54,6 +66,12 @@ export function BudgetBuilder({ builds = defaultBuilds }: { builds?: BudgetBuild
                 <span className="mt-2 block text-sm leading-6 text-slate-300">{build.audience}</span>
               </button>
             ))}
+            <p className="text-sm leading-6 text-slate-400">
+              {range.min === range.max
+                ? `This dataset only covers a ${formatPln(range.min)} budget.`
+                : `Examples cover ${formatPln(range.min)} to ${formatPln(range.max)}.`}{" "}
+              Budgets outside this range are not modelled; the closest example is not a recommendation for them.
+            </p>
           </div>
 
           <article className="rounded-lg border border-white/10 bg-white/[0.045] p-5 shadow-panel">
