@@ -1,37 +1,49 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { WalletCards } from "lucide-react";
+import { AlertTriangle, WalletCards } from "lucide-react";
 import budgetBuildsData from "@/data/budgetBuilds.json";
 import type { BudgetBuild } from "@/types/buildmaster";
+import { budgetRange, budgetSummary } from "@/lib/budget";
 import { cn, formatPln } from "@/lib/utils";
 import { SectionHeader } from "./SectionHeader";
 
-const builds = budgetBuildsData as BudgetBuild[];
+const defaultBuilds = budgetBuildsData as BudgetBuild[];
 
-export function BudgetBuilder() {
+/**
+ * `builds` defaults to the bundled example dataset; passing a list is only
+ * meant for rendering synthetic examples (for instance in tests).
+ */
+export function BudgetBuilder({ builds = defaultBuilds }: { builds?: BudgetBuild[] }) {
   const [selectedId, setSelectedId] = useState(builds[0]?.id ?? "");
   const selected = builds.find((build) => build.id === selectedId) ?? builds[0];
 
-  const total = useMemo(() => {
-    if (!selected) {
-      return 0;
-    }
-    return selected.parts.reduce((sum, part) => sum + part.price, 0);
-  }, [selected]);
+  const summary = useMemo(() => (selected ? budgetSummary(selected) : null), [selected]);
+  const range = useMemo(() => budgetRange(builds), [builds]);
 
-  if (!selected) {
-    return null;
+  const header = (
+    <SectionHeader
+      eyebrow="Budget PC builder"
+      title="Pick a PLN target and compare tradeoffs"
+      description="Educational example budgets in PLN. These are illustrative allocations, not current retail quotes or a shopping recommendation."
+    />
+  );
+
+  if (!selected || !summary || !range) {
+    return (
+      <section id="budget" className="border-b border-white/10 py-20">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          {header}
+          <p className="mt-10 text-sm leading-6 text-slate-300">No example builds are available in this dataset.</p>
+        </div>
+      </section>
+    );
   }
 
   return (
     <section id="budget" className="border-b border-white/10 py-20">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <SectionHeader
-          eyebrow="Budget PC builder"
-          title="Pick a PLN target and compare tradeoffs"
-          description="Educational example budgets in PLN. These are illustrative allocations, not current retail quotes or a shopping recommendation."
-        />
+        {header}
 
         <div className="mt-10 grid gap-6 lg:grid-cols-[0.8fr_1.2fr]">
           <div className="grid gap-3">
@@ -54,17 +66,36 @@ export function BudgetBuilder() {
                 <span className="mt-2 block text-sm leading-6 text-slate-300">{build.audience}</span>
               </button>
             ))}
+            <p className="text-sm leading-6 text-slate-400">
+              {range.min === range.max
+                ? `This dataset only covers a ${formatPln(range.min)} budget.`
+                : `Examples cover ${formatPln(range.min)} to ${formatPln(range.max)}.`}{" "}
+              Budgets outside this range are not modelled; the closest example is not a recommendation for them.
+            </p>
           </div>
 
           <article className="rounded-lg border border-white/10 bg-white/[0.045] p-5 shadow-panel">
             <div className="flex flex-col gap-4 border-b border-white/10 pb-5 sm:flex-row sm:items-center sm:justify-between">
               <div>
                 <p className="text-sm font-semibold uppercase tracking-[0.18em] text-mint">{selected.label}</p>
-                <h3 className="mt-2 text-3xl font-black text-white">{formatPln(total)}</h3>
+                <h3 className="mt-2 text-3xl font-black text-white">{formatPln(summary.total)}</h3>
               </div>
-              <div className="flex items-center gap-3 rounded-lg border border-white/10 bg-white/6 px-4 py-3">
-                <WalletCards className="size-5 text-plasma" aria-hidden="true" />
-                <span className="text-sm font-semibold text-slate-200">{formatPln(selected.budget - total)} buffer</span>
+              <div
+                className={cn(
+                  "flex items-center gap-3 rounded-lg border px-4 py-3",
+                  summary.overBudget ? "border-warning/40 bg-warning/10" : "border-white/10 bg-white/6"
+                )}
+              >
+                {summary.overBudget ? (
+                  <AlertTriangle className="size-5 text-warning" aria-hidden="true" />
+                ) : (
+                  <WalletCards className="size-5 text-plasma" aria-hidden="true" />
+                )}
+                <span className="text-sm font-semibold text-slate-200">
+                  {summary.overBudget
+                    ? `${formatPln(summary.overBy)} over budget`
+                    : `${formatPln(summary.remaining)} buffer`}
+                </span>
               </div>
             </div>
 
