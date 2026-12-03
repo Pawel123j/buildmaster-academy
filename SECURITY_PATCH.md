@@ -12,7 +12,9 @@ On that evidence the temporary review deadline is renewed from 2026-11-18 to **2
 
 ## Other dependencies and checks
 
-A targeted override uses fixed minimatch 11.0.1 for `@typescript-eslint/typescript-estree`, removing GHSA-g3hv-75wg-m249. Other minimatch 3 consumers remain unchanged. This is a deliberate major override verified by lint, typecheck and production build. Vitest 5.1.0 and Node.js 24 align the test/runtime requirements.
+A targeted override pins minimatch for `@typescript-eslint/typescript-estree`, removing GHSA-g3hv-75wg-m249. On 2026-12-02 it moved from 11.0.1 to **11.0.9** after GHSA-cf2h-pxjq-68xw (≤ 11.0.6) and GHSA-c859-jr93-m5j4 (≤ 11.0.7) were published; 11.0.9 was chosen over the two-day-old 11.0.10 as the older release outside both ranges. Other minimatch 3 consumers remain unchanged. This is a deliberate major override verified by lint, typecheck and production build.
+
+On the same date `cross-spawn` (dev-only, via eslint and patch-package) moved from 7.0.6 to 7.1.2 within their existing `^7.0.6` range, fixing GHSA-ghv9-86vm-4v8m (Windows batch-file command injection, `< 7.1.0`). The fix only exists in the 7.1 line, released 2026-11-28. Clean install, lint, typecheck, 25 unit cases, `security:check`, production build and the three Chromium scenarios passed again; the raw audit reports zero findings. Vitest 5.1.0 and Node.js 24 align the test/runtime requirements.
 
 `npm run security:check` rejects every unmitigated low/moderate/high/critical advisory. The final local raw audit reported **zero known advisories**; the parser hash and attack/compatibility tests passed separately. This is a dated observation, not a future guarantee or a claim that an upstream source-patched package has a new version.
 
