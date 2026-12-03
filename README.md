@@ -28,6 +28,8 @@ Expected: every Vitest case passes (`Tests  N passed`, no failures) and the comm
 | `npm run security:check` | live npm advisory feed; fails closed, so a newly published advisory turns it red without any code change |
 | `python -m pytest -q e2e` | Python 3.12+, a downloaded Chromium, and a non-root user (or unprivileged user namespaces, as CI enables), because the suite keeps Chromium's sandbox on |
 
+For a deployed build, set `NEXT_PUBLIC_SITE_URL` (for example `https://your-domain`) **before** `npm run build`. It is baked into the `og:image` link; without it the link points to `http://localhost:3000` and the share card does not appear. Data boundaries and a three-minute demo script are in [docs/DEMO.md](docs/DEMO.md).
+
 | Route | Demo |
 |---|---|
 | `/` | Start page and links to the learning tools |
