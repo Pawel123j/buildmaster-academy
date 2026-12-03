@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { type KeyboardEvent, useRef, useState } from "react";
 import { Cpu, Github, Menu, X } from "lucide-react";
 
 // Adresy, a nie kotwice na stronie głównej: każde narzędzie da się dzięki
@@ -18,6 +18,16 @@ const navItems = [
 
 export function AppHeader() {
   const [isOpen, setIsOpen] = useState(false);
+  const menuButton = useRef<HTMLButtonElement>(null);
+
+  // Escape zamyka menu i oddaje fokus przyciskowi, żeby użytkownik klawiatury
+  // nie został w znikającej liście.
+  function closeOnEscape(event: KeyboardEvent) {
+    if (event.key === "Escape" && isOpen) {
+      setIsOpen(false);
+      menuButton.current?.focus();
+    }
+  }
 
   return (
     <header className="sticky top-0 z-50 border-b border-white/10 bg-ink/82 backdrop-blur-xl">
@@ -53,10 +63,14 @@ export function AppHeader() {
             README
           </Link>
           <button
+            ref={menuButton}
             className="grid size-10 place-items-center rounded-lg border border-white/12 bg-white/6 text-slate-200 md:hidden"
             type="button"
             onClick={() => setIsOpen((current) => !current)}
-            aria-label="Open navigation menu"
+            onKeyDown={closeOnEscape}
+            aria-expanded={isOpen}
+            aria-controls="mobile-navigation"
+            aria-label={isOpen ? "Close navigation menu" : "Open navigation menu"}
             title="Navigation"
           >
             {isOpen ? <X className="size-5" aria-hidden="true" /> : <Menu className="size-5" aria-hidden="true" />}
@@ -64,7 +78,12 @@ export function AppHeader() {
         </div>
       </div>
       {isOpen ? (
-        <nav className="border-t border-white/10 px-4 py-3 md:hidden" aria-label="Mobile navigation">
+        <nav
+          id="mobile-navigation"
+          className="border-t border-white/10 px-4 py-3 md:hidden"
+          aria-label="Mobile navigation"
+          onKeyDown={closeOnEscape}
+        >
           <div className="mx-auto grid max-w-7xl gap-2">
             {navItems.map((item) => (
               <Link
