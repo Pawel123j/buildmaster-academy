@@ -111,6 +111,63 @@ def test_corrupt_progress_is_preserved_before_retry_and_reset_and_can_be_downloa
         assert len({item['key'] for item in copies}) == 2
 
 
+def test_guide_step_content_survives_leaving_and_coming_back():
+    # "Next and back" in BuildGuide means leaving /guide and returning with the
+    # browser history: the component has no in-page stepper. The marked step
+    # must come back with the same text and state, both after a client-side
+    # link (module state kept) and after a full document navigation (state
+    # read again from localStorage).
+    with application('buildmaster', ['node','node_modules/next/dist/bin/next','start','--hostname','127.0.0.1','--port','18309'], str(REPO), 'http://127.0.0.1:18309') as url, browser() as b:
+        page = b.new_page(viewport={'width':1280,'height':900})
+        errors = []
+        page.on('pageerror', lambda e: errors.append(str(e)))
+        page.goto(url + '/guide')
+        steps = json.loads(open(REPO / 'src/data/guideSteps.json').read())
+        third = page.locator('#guide article').nth(2)
+        third.get_by_role('button', name=f"Mark {steps[2]['title']} complete", exact=True).click()
+
+        def snapshot():
+            card = page.locator('#guide article').nth(2)
+            return {
+                'heading': card.get_by_role('heading', level=3).inner_text(),
+                'summary': card.get_by_text(steps[2]['summary'], exact=True).count(),
+                'actions': card.locator('li').count(),
+                'label': card.get_by_role('button').get_attribute('aria-label'),
+                'progress': page.get_by_text(re.compile(r'steps completed$')).inner_text(),
+            }
+
+        expect(page.get_by_text(f"1 of {len(steps)} steps completed", exact=True)).to_be_visible()
+        before = snapshot()
+        assert before == {
+            'heading': steps[2]['title'],
+            'summary': 1,
+            'actions': len(steps[2]['actions']) + len(steps[2]['mistakes']),
+            'label': f"Mark {steps[2]['title']} incomplete",
+            'progress': f"1 of {len(steps)} steps completed",
+        }
+
+        page.locator('header').get_by_role('link', name='Quiz', exact=True).first.click()
+        page.wait_for_url(re.compile(r'/quiz$'))
+        page.go_back()
+        page.wait_for_url(re.compile(r'/guide$'))
+        expect(page.get_by_text(f"1 of {len(steps)} steps completed", exact=True)).to_be_visible()
+        assert snapshot() == before
+
+        page.goto(url + '/budgets')
+        page.go_back()
+        page.wait_for_url(re.compile(r'/guide$'))
+        expect(page.get_by_text(f"1 of {len(steps)} steps completed", exact=True)).to_be_visible()
+        assert snapshot() == before
+
+        page.go_forward()
+        page.wait_for_url(re.compile(r'/budgets$'))
+        page.go_back()
+        page.wait_for_url(re.compile(r'/guide$'))
+        expect(page.get_by_text(f"1 of {len(steps)} steps completed", exact=True)).to_be_visible()
+        assert snapshot() == before
+        assert not errors, errors
+
+
 def test_keyboard_reaches_guide_through_mobile_menu():
     # Phone width, keyboard only: the menu button must report its state
     # (disclosure pattern), Escape must close the menu and return focus to the
