@@ -13,6 +13,8 @@ npm run dev
 
 Open the local address printed by Next.js. The home page is a short introduction; each tool has its own route.
 
+For a deployed build, set `NEXT_PUBLIC_SITE_URL` (for example `https://your-domain`) **before** `npm run build`. It is baked into the `og:image` link; without it the link points to `http://localhost:3000` and the share card does not appear. Data boundaries and a three-minute demo script are in [docs/DEMO.md](docs/DEMO.md).
+
 | Route | Demo |
 |---|---|
 | `/` | Start page and links to the learning tools |
