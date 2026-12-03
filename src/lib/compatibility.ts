@@ -48,3 +48,21 @@ export function boardSummary(board: Motherboard, selectedRam: RamType): string {
     ? "Compatible with selected memory"
     : `Requires ${board.ramType}, not ${selectedRam}`;
 }
+
+/**
+ * Komunikat pod wyborem gniazda i pamięci. Liczy wyłącznie płyty z katalogu,
+ * więc mówi „in this dataset” — to nie jest ocena zgodności rynkowej.
+ */
+export function selectionMessage(
+  data: CompatibilityData,
+  socket: string,
+  ramType: RamType
+): string {
+  if (hasRamMismatch(data, socket, ramType)) {
+    return `${socket} boards in this dataset do not support ${ramType}. Pick a matching memory generation before buying.`;
+  }
+  const count = boardsForSocketAndRam(data, socket, ramType).length;
+  return count === 1
+    ? `1 ${socket} motherboard supports ${ramType} in this dataset.`
+    : `${count} ${socket} motherboards support ${ramType} in this dataset.`;
+}

@@ -7,8 +7,8 @@ import type { CompatibilityData, RamType } from "@/types/buildmaster";
 import {
   boardSummary,
   boardsForSocket,
-  boardsForSocketAndRam,
-  hasRamMismatch
+  hasRamMismatch,
+  selectionMessage
 } from "@/lib/compatibility";
 import { cn } from "@/lib/utils";
 import { SectionHeader } from "./SectionHeader";
@@ -20,10 +20,6 @@ export function CompatibilityChecker() {
   const [ramType, setRamType] = useState<RamType>(data.ramTypes[0] ?? "DDR4");
 
   const socketBoards = useMemo(() => boardsForSocket(data, socket), [socket]);
-  const matchingBoards = useMemo(
-    () => boardsForSocketAndRam(data, socket, ramType),
-    [ramType, socket]
-  );
   const hasWarning = useMemo(() => hasRamMismatch(data, socket, ramType), [ramType, socket]);
 
   return (
@@ -99,9 +95,7 @@ export function CompatibilityChecker() {
                   <ShieldCheck className="mt-0.5 size-5 shrink-0 text-mint" aria-hidden="true" />
                 )}
                 <p className="text-sm leading-6 text-slate-200">
-                  {hasWarning
-                    ? `${socket} boards in this dataset do not support ${ramType}. Pick a matching memory generation before buying.`
-                    : `${matchingBoards.length} ${socket} motherboard${matchingBoards.length === 1 ? "" : "s"} support ${ramType} in this dataset.`}
+                  {selectionMessage(data, socket, ramType)}
                 </p>
               </div>
             </div>
