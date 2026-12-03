@@ -15,7 +15,8 @@ import {
   boardSummary,
   boardsForSocket,
   boardsForSocketAndRam,
-  hasRamMismatch
+  hasRamMismatch,
+  selectionMessage
 } from "@/lib/compatibility";
 
 const data = compatibilityData as CompatibilityData;
@@ -180,5 +181,64 @@ describe("boardSummary", () => {
         expect(boardSummary(b, ram).trim()).not.toBe("");
       }
     }
+  });
+});
+
+// ── zgodne i różne gniazda: wartości policzone ręcznie z katalogu ───────
+
+describe("zgodne i różne gniazda części z katalogu", () => {
+  // Oczekiwania spisane z src/data/compatibility.json, nie z badanych funkcji:
+  // AM5: 3 płyty, wszystkie DDR5; LGA1700: 1×DDR4 + 2×DDR5; AM4: 2×DDR4.
+  const ids = (list: { id: string }[]) => list.map((b) => b.id);
+
+  it("to samo gniazdo, mieszana pamięć: LGA1700 + DDR4 → 1 zgodna z 3 kart", () => {
+    expect(ids(boardsForSocket(data, "LGA1700"))).toEqual([
+      "msi-b760-ddr4",
+      "asus-z790-ddr5",
+      "asrock-b760m-steel"
+    ]);
+    expect(ids(boardsForSocketAndRam(data, "LGA1700", "DDR4"))).toEqual(["msi-b760-ddr4"]);
+    expect(hasRamMismatch(data, "LGA1700", "DDR4")).toBe(false);
+    expect(boardsForSocket(data, "LGA1700").map((b) => boardSummary(b, "DDR4"))).toEqual([
+      "Compatible with selected memory",
+      "Requires DDR5, not DDR4",
+      "Requires DDR5, not DDR4"
+    ]);
+    expect(selectionMessage(data, "LGA1700", "DDR4")).toBe(
+      "1 LGA1700 motherboard supports DDR4 in this dataset."
+    );
+  });
+
+  it("inne gniazdo z tą samą pamięcią nie jest liczone: AM5 + DDR5 → 3, nie 5", () => {
+    // Filtr tylko po pamięci zwróciłby także dwie płyty LGA1700 z DDR5.
+    expect(ids(boardsForSocketAndRam(data, "AM5", "DDR5"))).toEqual([
+      "msi-b650-tomahawk",
+      "asus-b650m-tuf",
+      "gigabyte-x670e-aorus"
+    ]);
+    expect(selectionMessage(data, "AM5", "DDR5")).toBe(
+      "3 AM5 motherboards support DDR5 in this dataset."
+    );
+  });
+
+  it("DDR5 istnieje w katalogu, ale nie dla AM4 → ostrzeżenie", () => {
+    // Sprawdzenie bez gniazda („czy ktokolwiek ma DDR5”) nie zapaliłoby ostrzeżenia.
+    expect(hasRamMismatch(data, "AM4", "DDR5")).toBe(true);
+    expect(selectionMessage(data, "AM4", "DDR5")).toBe(
+      "AM4 boards in this dataset do not support DDR5. Pick a matching memory generation before buying."
+    );
+  });
+
+  it("syntetycznie: płyta z pasującą pamięcią na innym gnieździe nie trafia do wyniku", () => {
+    const mixed: CompatibilityData = {
+      sockets: ["AM4", "AM5"],
+      ramTypes: ["DDR4", "DDR5"],
+      motherboards: [board("am4", "AM4", "DDR4"), board("am5", "AM5", "DDR5")]
+    };
+    expect(ids(boardsForSocketAndRam(mixed, "AM4", "DDR5"))).toEqual([]);
+    expect(hasRamMismatch(mixed, "AM4", "DDR5")).toBe(true);
+    expect(selectionMessage(mixed, "AM5", "DDR5")).toBe(
+      "1 AM5 motherboard supports DDR5 in this dataset."
+    );
   });
 });
