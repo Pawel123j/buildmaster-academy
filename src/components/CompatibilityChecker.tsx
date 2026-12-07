@@ -1,9 +1,11 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { AlertTriangle, Cpu, ShieldCheck } from "lucide-react";
+import { AlertTriangle, Cpu, HelpCircle, ShieldCheck } from "lucide-react";
+import biosSupportData from "@/data/biosSupport.json";
 import compatibilityData from "@/data/compatibility.json";
-import type { CompatibilityData, RamType } from "@/types/buildmaster";
+import type { BiosSupportData, CompatibilityData, RamType } from "@/types/buildmaster";
+import { biosStatus, biosStatusLabel, cpusForSocket } from "@/lib/biosSupport";
 import {
   boardSummary,
   boardsForSocket,
@@ -14,10 +16,14 @@ import { cn } from "@/lib/utils";
 import { SectionHeader } from "./SectionHeader";
 
 const data = compatibilityData as CompatibilityData;
+const biosData = biosSupportData as BiosSupportData;
 
 export function CompatibilityChecker() {
   const [socket, setSocket] = useState(data.sockets[0] ?? "AM5");
   const [ramType, setRamType] = useState<RamType>(data.ramTypes[0] ?? "DDR4");
+  const socketCpus = useMemo(() => cpusForSocket(biosData, socket), [socket]);
+  const [cpuId, setCpuId] = useState(socketCpus[0]?.id ?? "");
+  const cpu = socketCpus.find((item) => item.id === cpuId) ?? socketCpus[0];
 
   const socketBoards = useMemo(() => boardsForSocket(data, socket), [socket]);
   const hasWarning = useMemo(() => hasRamMismatch(data, socket, ramType), [ramType, socket]);
@@ -28,7 +34,7 @@ export function CompatibilityChecker() {
         <SectionHeader
           eyebrow="Compatibility checker"
           title="Match the platform before buying"
-          description="Filter this example catalog by CPU socket and RAM generation. This checks only those two properties."
+          description="Filter this example catalog by CPU socket and RAM generation, then pick a CPU to see the minimum BIOS where the manufacturer list confirms it."
         />
 
         <div className="mt-10 grid gap-6 lg:grid-cols-[0.85fr_1.15fr]">
@@ -46,7 +52,10 @@ export function CompatibilityChecker() {
                     <button
                       key={item}
                       type="button"
-                      onClick={() => setSocket(item)}
+                      onClick={() => {
+                        setSocket(item);
+                        setCpuId(cpusForSocket(biosData, item)[0]?.id ?? "");
+                      }}
                       className={cn(
                         "rounded-lg border px-3 py-3 text-sm font-bold transition",
                         socket === item
@@ -80,6 +89,30 @@ export function CompatibilityChecker() {
                   ))}
                 </div>
               </fieldset>
+
+              {socketCpus.length > 0 ? (
+                <fieldset>
+                  <legend className="text-sm font-semibold text-slate-300">CPU (BIOS check)</legend>
+                  <div className="mt-3 grid gap-2">
+                    {socketCpus.map((item) => (
+                      <button
+                        key={item.id}
+                        type="button"
+                        onClick={() => setCpuId(item.id)}
+                        aria-pressed={cpu?.id === item.id}
+                        className={cn(
+                          "rounded-lg border px-3 py-2.5 text-left text-sm font-bold transition",
+                          cpu?.id === item.id
+                            ? "border-plasma bg-plasma/18 text-white"
+                            : "border-white/10 bg-white/6 text-slate-300 hover:border-plasma/45 hover:text-white"
+                        )}
+                      >
+                        {item.name}
+                      </button>
+                    ))}
+                  </div>
+                </fieldset>
+              ) : null}
             </div>
 
             <div
@@ -102,7 +135,7 @@ export function CompatibilityChecker() {
           </div>
 
           <div>
-            <p className="mb-4 text-sm leading-6 text-slate-300">Checked: socket and RAM generation. Not checked: CPU support lists, BIOS version, RAM QVL/capacity, case and cooler clearance, power supply wattage/connectors, GPU fit or storage lanes. Confirm exact models against manufacturer documentation before purchase.</p>
+            <p className="mb-4 text-sm leading-6 text-slate-300">Checked: socket, RAM generation and, for a few CPU–board pairs, the minimum BIOS from the manufacturer&apos;s official CPU support list (checked {biosData.checkedOn}). Not checked: BIOS for pairs without confirmed data, RAM QVL/capacity, case and cooler clearance, power supply wattage/connectors, GPU fit or storage lanes. Confirm exact models against manufacturer documentation before purchase.</p>
           <div className="grid gap-4 md:grid-cols-2">
             {socketBoards.map((board) => {
               const isCompatible = board.ramType === ramType;
@@ -134,6 +167,7 @@ export function CompatibilityChecker() {
                   <p className={cn("mt-4 text-sm font-semibold", isCompatible ? "text-mint" : "text-warning")}>
                     {boardSummary(board, ramType)}
                   </p>
+                  {cpu ? <BiosLine status={biosStatus(biosData, cpu, board)} cpuName={cpu.name} /> : null}
                 </article>
               );
             })}
@@ -142,5 +176,42 @@ export function CompatibilityChecker() {
         </div>
       </div>
     </section>
+  );
+}
+
+function BiosLine({ status, cpuName }: { status: ReturnType<typeof biosStatus>; cpuName: string }) {
+  const tone =
+    status.kind === "ready" ? "text-mint" : status.kind === "update" ? "text-warning" : "text-slate-400";
+  const Icon = status.kind === "ready" ? ShieldCheck : status.kind === "update" ? AlertTriangle : HelpCircle;
+  return (
+    <div className="mt-3 border-t border-white/10 pt-3" data-bios-status={status.kind}>
+      <p className={cn("flex items-start gap-2 text-sm font-semibold", tone)}>
+        <Icon className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+        <span>
+          {cpuName}: {biosStatusLabel(status)}
+        </span>
+      </p>
+      {status.kind === "update" ? (
+        <p className="mt-1 text-xs leading-5 text-slate-400">
+          A board still on a BIOS older than {status.minBios} (the earliest listed is {status.baselineBios}) will not
+          boot this CPU until the BIOS is updated, e.g. with BIOS Flashback or a CPU that is already supported.
+        </p>
+      ) : null}
+      {status.kind === "unknown" ? (
+        <p className="mt-1 text-xs leading-5 text-slate-400">
+          Not in this dataset. Check the board&apos;s official CPU support list before buying.
+        </p>
+      ) : (
+        <ul className="mt-1 space-y-1 text-xs">
+          {status.sources.map((source) => (
+            <li key={source.url}>
+              <a className="text-plasma underline underline-offset-2" href={source.url} target="_blank" rel="noreferrer">
+                {source.label}
+              </a>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
   );
 }

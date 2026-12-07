@@ -9,7 +9,7 @@ Nothing in the app accepts free text, sends data to a server or calls an externa
 | Demo element | Data source | Written to | Visible to |
 |---|---|---|---|
 | Budget builds and buffer/over-budget line (`/budgets`) | `src/data/budgetBuilds.json`, project-authored estimates bundled at build time | nothing | anyone who opens the page |
-| Socket/RAM result (`/compatibility`) | `src/data/compatibility.json`, an 8-board sample; checks socket and RAM generation only | nothing | anyone who opens the page |
+| Socket/RAM result (`/compatibility`) | `src/data/compatibility.json`, an 8-board sample; checks socket and RAM generation; `src/data/biosSupport.json` adds the minimum BIOS for a few CPU–board pairs from official ASUS CPU support lists | nothing | anyone who opens the page |
 | Guide checklist progress | user clicks | browser `localStorage` (`buildmaster.checklist.v1`) | only that browser profile |
 | Recovery copies of unreadable progress | the previous `localStorage` value, verbatim | `localStorage` (`buildmaster.checklist.recovery.*`); a JSON file only when the user clicks **Download saved copies** | only that browser profile, or the user's download folder |
 | Quiz answers | user clicks | React state only, lost on reload | only that tab |
@@ -33,6 +33,6 @@ Prepare before the audience arrives: `npm ci && npm run build` (about 30 s).
 | 0:40 | Entry point: `src/components/BudgetBuilder.tsx` calls `budgetSummary()` from `src/lib/budget.ts`. | equal is inside the budget; any excess is reported as such |
 | 1:00 | `npx vitest run tests/budget.test.ts` | `Tests 12 passed`, including the equal and 1 zł over cases (base showed `-1 zł buffer`) and the catalog range note |
 | 1:40 | Boundary: the social card. Open `/opengraph-image`, then `npx vitest run tests/opengraphImage.test.ts`. | `Tests 5 passed`: every line is at least 12 px at a 400 px thumbnail |
-| 2:20 | Limitation question for the audience: *"Can this app tell you whether a specific CPU works with a specific board?"* Answer: no. It compares only socket and RAM generation against an 8-board sample; no CPU support list, BIOS, clearance or power check, and prices are estimates. | |
+| 2:20 | Limitation question for the audience: *"Can this app tell you whether a specific CPU works with a specific board?"* Answer: only for a few pairs. It compares socket and RAM generation against an 8-board sample and shows the minimum BIOS for CPU–board pairs taken from official ASUS CPU support lists; every other pair says "No confirmed BIOS data". No clearance or power check, and prices are estimates. | |
 
 Rehearsal: commands and page loads took about 3 s of machine time in total, leaving the rest of the three minutes for narration. No step failed.

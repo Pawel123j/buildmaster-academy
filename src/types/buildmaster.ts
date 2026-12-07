@@ -50,3 +50,35 @@ export type QuizQuestion = {
   answerIndex: number;
   explanation: string;
 };
+
+/** Procesor, dla którego mamy (albo celowo nie mamy) dane o minimalnym BIOS-ie. */
+export type Cpu = {
+  id: string;
+  name: string;
+  socket: string;
+};
+
+export type BiosSource = {
+  label: string;
+  url: string;
+};
+
+/**
+ * Wsparcie CPU dla jednej płyty, przepisane z oficjalnej listy producenta.
+ * `minBios` mapuje id procesora na wartość „Validated since BIOS”.
+ * `baselineBios` to najstarszy BIOS, od którego płyta w ogóle działa —
+ * procesor wspierany od tej wersji ruszy bez aktualizacji.
+ */
+export type BoardBiosSupport = {
+  vendor: string;
+  baselineBios: string;
+  baselineNote: string;
+  sources: BiosSource[];
+  minBios: Record<string, string>;
+};
+
+export type BiosSupportData = {
+  checkedOn: string;
+  cpus: Cpu[];
+  boards: Record<string, BoardBiosSupport>;
+};

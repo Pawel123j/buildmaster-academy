@@ -34,7 +34,7 @@ For a deployed build, set `NEXT_PUBLIC_SITE_URL` (for example `https://your-doma
 |---|---|
 | `/` | Start page and links to the learning tools |
 | `/guide` | PC build steps and saved checklist |
-| `/compatibility` | Filter the sample board data by CPU socket and RAM type |
+| `/compatibility` | Filter the sample board data by CPU socket and RAM type, and show the minimum BIOS for CPU–board pairs confirmed by the manufacturer |
 | `/budgets` | Example part allocations in PLN |
 | `/quiz` | Multiple-choice PC building quiz |
 | `/project` | Project notes and limitations |
@@ -46,7 +46,12 @@ These images are captured from the production app by the Playwright suite at a 3
 
 ## Data limits
 
-Budget amounts are educational estimates, not current retailer quotes. A build whose parts sum exactly to its budget shows a 0 zł buffer; any excess, even 1 PLN, is shown as “over budget” instead of a negative buffer. The page states the budget range the examples cover (currently 2500–7000 zł); budgets outside it are not modelled, and an empty dataset shows a message instead of an empty page. Some components are generic categories rather than tested product models. The compatibility tool checks only socket and memory generation; it does not verify CPU support lists, BIOS versions, memory capacity, case clearance, cooling, power requirements, or storage lanes. Confirm exact parts with their manufacturers before buying.
+Budget amounts are educational estimates, not current retailer quotes. A build whose parts sum exactly to its budget shows a 0 zł buffer; any excess, even 1 PLN, is shown as “over budget” instead of a negative buffer. The page states the budget range the examples cover (currently 2500–7000 zł); budgets outside it are not modelled, and an empty dataset shows a message instead of an empty page. Some components are generic categories rather than tested product models. The compatibility tool checks socket and memory generation. For a few CPU–board pairs it also shows the minimum BIOS copied from the board maker's official CPU support list (`src/data/biosSupport.json`, checked 2026-12-07) and separates three results: works out of the box, BIOS update required, and no confirmed data. Sources:
+
+- [ASUS CPU support list: TUF GAMING B650M-PLUS](https://www.asus.com/motherboards-components/motherboards/tuf-gaming/tuf-gaming-b650m-plus/helpdesk_cpu?model2Name=TUF-GAMING-B650M-PLUS): Ryzen 5 7600X since 0602 (the earliest version in the list, so no update), Ryzen 7 7800X3D since 1409, Ryzen 7 9800X3D since 2613, Ryzen 7 9850X3D since 3263.
+- [ASUS CPU support list: PRIME Z790-A WIFI](https://www.asus.com/motherboards-components/motherboards/prime/prime-z790-a-wifi/helpdesk_qvl_cpu?model2Name=PRIME-Z790-A-WIFI) and [its BIOS history](https://www.asus.com/us/supportonly/prime%20z790-a%20wifi/helpdesk_bios/) (first release 0411): Core i5-14600K since 1205.
+
+Every other pair, including all MSI, Gigabyte and ASRock boards in the sample, shows "No confirmed BIOS data": their CPU lists are loaded by script and could not be read reliably, so nothing is guessed. The tool still does not verify memory capacity, case clearance, cooling, power requirements, or storage lanes. Confirm exact parts with their manufacturers before buying.
 
 Checklist progress is versioned in `localStorage`. Old or unknown step IDs are removed from the visible progress, duplicate entries do not inflate completion, and failed writes keep progress in the current tab with a retry message. Unreadable or unsupported saved formats are copied verbatim to separate recovery keys before replacement. If reading, saving or verifying a copy fails, the original remains untouched and new progress stays in the tab for retry. **Download saved copies** exports those originals, including after reload. These copies share the same browser storage: clearing browser data removes both progress and recovery copies.
 
