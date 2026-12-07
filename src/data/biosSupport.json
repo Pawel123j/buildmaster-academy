@@ -1,0 +1,49 @@
+{
+  "checkedOn": "2026-12-07",
+  "cpus": [
+    { "id": "ryzen-5-7600x", "name": "AMD Ryzen 5 7600X", "socket": "AM5" },
+    { "id": "ryzen-7-7800x3d", "name": "AMD Ryzen 7 7800X3D", "socket": "AM5" },
+    { "id": "ryzen-7-9800x3d", "name": "AMD Ryzen 7 9800X3D", "socket": "AM5" },
+    { "id": "ryzen-7-9850x3d", "name": "AMD Ryzen 7 9850X3D", "socket": "AM5" },
+    { "id": "core-i5-13400f", "name": "Intel Core i5-13400F", "socket": "LGA1700" },
+    { "id": "core-i5-14600k", "name": "Intel Core i5-14600K", "socket": "LGA1700" },
+    { "id": "ryzen-5-5600x", "name": "AMD Ryzen 5 5600X", "socket": "AM4" }
+  ],
+  "boards": {
+    "asus-b650m-tuf": {
+      "vendor": "ASUS",
+      "baselineBios": "0602",
+      "baselineNote": "Lowest \"Validated since BIOS\" value in the official ASUS CPU support list for this board (shared by the Ryzen 7000 launch CPUs).",
+      "sources": [
+        {
+          "label": "ASUS CPU support list: TUF GAMING B650M-PLUS",
+          "url": "https://www.asus.com/motherboards-components/motherboards/tuf-gaming/tuf-gaming-b650m-plus/helpdesk_cpu?model2Name=TUF-GAMING-B650M-PLUS"
+        }
+      ],
+      "minBios": {
+        "ryzen-5-7600x": "0602",
+        "ryzen-7-7800x3d": "1409",
+        "ryzen-7-9800x3d": "2613",
+        "ryzen-7-9850x3d": "3263"
+      }
+    },
+    "asus-z790-ddr5": {
+      "vendor": "ASUS",
+      "baselineBios": "0411",
+      "baselineNote": "First public BIOS (\"First Release\", 2022-09-13) on the official ASUS BIOS page for this board.",
+      "sources": [
+        {
+          "label": "ASUS CPU support list: PRIME Z790-A WIFI",
+          "url": "https://www.asus.com/motherboards-components/motherboards/prime/prime-z790-a-wifi/helpdesk_qvl_cpu?model2Name=PRIME-Z790-A-WIFI"
+        },
+        {
+          "label": "ASUS BIOS history: PRIME Z790-A WIFI",
+          "url": "https://www.asus.com/us/supportonly/prime%20z790-a%20wifi/helpdesk_bios/"
+        }
+      ],
+      "minBios": {
+        "core-i5-14600k": "1205"
+      }
+    }
+  }
+}
